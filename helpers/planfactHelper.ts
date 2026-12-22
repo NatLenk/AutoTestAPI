@@ -16,11 +16,10 @@ export async function getSalesIndicesSlides(request: APIRequestContext, date?: s
 
     const body = buildGetSalesIndicesSlidesBody(date)
 
-    return api.sendApiRequest<Types.GetSalesIndicesSlides, string>(request, {
+    return api.sendApiRequest<Types.GetSalesIndicesSlides>(request, {
         endpoint: 'getsalesindicesslides',
         method: 'POST',
-        payload: body,
-        responseType: 'text'
+        payload: body
     })
 
 }

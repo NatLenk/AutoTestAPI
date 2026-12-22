@@ -15,7 +15,7 @@ export const getListTagsResponseSchema = z.object({
 })
 
 export const getClientTagsInfoResponseSchema = z.object({
-    result_code: z.string(),
+    result_code: z.number(),
     data: z.array(z.object({
         tag_id: z.number(),
         tag_type: z.string(),
@@ -29,7 +29,7 @@ export const addClientTagsResponseSchema = z.object({
 })
 
 export const updateClientTagResponseSchema = z.object({
-    result_code: z.string(),
+    result_code: z.number(),
     result_text: z.string(),
     tag_id: z.number().optional(),
     sum: z.number().optional()

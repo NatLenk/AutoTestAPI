@@ -9,6 +9,6 @@ export const referralSchema = z.object({
         register_date: z.string()
     })).optional(),
     referral_bonuses: z.number().optional(),
-    error_code: z.number()
+    error_code: z.number().optional()
 
 })

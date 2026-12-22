@@ -16,6 +16,6 @@ test('getclienttagsinfo - получаем теги клиента', async ({ re
     const getClientTagsInfo = await tagsHelper.getClientTagsInfo(request, clientId, tagId)
     expect(getClientTagsInfo.response.status()).toBe(200)
     getClientTagsInfoResponseSchema.parse(getClientTagsInfo.responseBody)
-    expect(getClientTagsInfo.responseBody.result_code).toBe('0')
+    expect(getClientTagsInfo.responseBody.result_code).toBe(0)
 
 })

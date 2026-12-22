@@ -15,7 +15,7 @@ test('getclientcards - получаем карты клиента', async ({ req
     const getClientCards = await clientsHelper.getClientCards(request, clientId)
     expect(getClientCards.response.status()).toBe(200)
     getClientCardsResponseSchema.parse(getClientCards.responseBody)
-    expect(getClientCards.responseBody.result_code).toBe('0')
+    expect(getClientCards.responseBody.result_code).toBe(0)
     expect(Array.isArray(getClientCards.responseBody.cards)).toBe(true)
     expect(getClientCards.responseBody.cards).toContainEqual(
         expect.objectContaining({ code: cardCode, barcode: cardBarcode })

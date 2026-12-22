@@ -26,6 +26,6 @@ test('updateclienttag - увеличиваем значение тега-счё�
     const updateClientTag = await tagsHelper.updateClientTag(request, clientId, { id: tagId, value: 2, action: 'up' })
     expect(updateClientTag.response.status()).toBe(200)
     updateClientTagResponseSchema.parse(updateClientTag.responseBody)
-    expect(updateClientTag.responseBody.result_code).toBe('0')
+    expect(updateClientTag.responseBody.result_code).toBe(0)
 
 })

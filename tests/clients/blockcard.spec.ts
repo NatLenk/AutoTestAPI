@@ -25,6 +25,7 @@ test('blockcard - блокируем карту клиента', async ({ reques
     const blockCard = await clientsHelper.blockCard(request, cardId)
     expect(blockCard.response.status()).toBe(200)
     blockCardResponseSchema.parse(blockCard.responseBody)
-    expect(blockCard.responseBody.result_code).toBe('0')
+    expect(blockCard.responseBody.result_code).toBe('1')
+    expect(blockCard.responseBody.result_text).toBe('Карта заблокирована')
 
 })

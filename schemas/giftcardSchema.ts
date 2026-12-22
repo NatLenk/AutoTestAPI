@@ -18,16 +18,16 @@ export const searchGiftCardSchema = z.object({
     result_text: z.string(),
     gc_code: z.string(),
     gc_barcode: z.string(),
-    gc_state: z.number(),
+    gc_state: z.string(),
     gc_state_text: z.string(),
-    gc_write_off_type: z.number(),
-    gc_balance: z.number()
+    gc_write_off_type: z.string(),
+    gc_balance: z.string()
 
 })
 
 export const getProgramGiftCardSchema = z.object({
 
-    result_code: z.string(),
+    result_code: z.number(),
     data: z.array(z.object({
         id: z.number(),
         aname: z.string(),
