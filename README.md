@@ -1,29 +1,12 @@
 # Автотесты API kilbil
 
-Перед первым запуском нужно подготовить данные в личном кабинете. Ниже написал, что для этого нужно сделать.
+API-тесты на Playwright. Для первого запуска настройте окружение и подготовьте данные в личном кабинете.
 
-## Что лежит в проекте
+## Запуск тестов
 
-- `tests` - сами тесты. Разложил их по папкам, а файлы назвал по методам API.
-- `helpers` - функции, которые собирают данные и отправляют запросы. Использую их, чтобы не писать одно и то же в каждом тесте.
-- `types/RequestTypes.ts` - типы для данных, которые отправляю и получаю в запросах.
-- `api.config.ts` - выбор DEV или PROD и общие функции для запросов: собирают URL, выводят запрос и ответ в консоль, возвращают дату и время.
-- `playwright.config.ts` - настройки запуска тестов.
-- `config/loadEnvironment.ts` - загрузка и проверка настроек.
+Установите Node.js 22 или новее и выполните `npm ci` в корне проекта.
 
-## Как запустить тесты
-
-Сначала нужно установить зависимости проекта:
-
-```bash
-npm ci
-```
-
-Нужен Node.js 22 или новее.
-
-Для запуска на своём компьютере создайте два файла в корне проекта: `.env.dev.local` и `.env.prod.local`.
-
-Заполните `.env.dev.local` значениями DEV, а `.env.prod.local` — значениями PROD:
+Для DEV создайте `.env.dev.local` в корне проекта. Для PROD используется `.env.prod.local`. Заполните файл значениями выбранного окружения.
 
 ```dotenv
 BASE_URL=https://your-api-host/api/
@@ -32,289 +15,54 @@ PROMOCODE_GROUP_ID=
 GOODS_GROUP_ID=
 ```
 
-Это пример структуры; URL, токен и ID нужно заменить реальными значениями соответствующего окружения. Если URL содержит путь, укажите завершающий `/`.
+Замените URL, токен и ID на реальные значения. Если `BASE_URL` содержит путь, добавьте завершающий `/`. Перед запуском проверьте `TEST_ENVIRONMENT` в [api.config.ts](api.config.ts). По его значению загружается файл настроек DEV или PROD. Запуск на PROD требует явного согласования, поскольку тесты могут менять данные.
 
-Окружение задаётся в начале файла `api.config.ts`:
+Проверить TypeScript и загрузку конфигурации без API-запросов можно командами `npm run typecheck` и `npm run test:config`.
 
-```typescript
-export const TEST_ENVIRONMENT: 'DEV' | 'PROD' = 'DEV'
-```
+### Подготовка личного кабинета
 
-Для PROD замените значение справа на `'PROD'` и сохраните файл. Для DEV укажите `'DEV'`. Загружается соответствующий файл `.env.dev.local` или `.env.prod.local`.
+**Перед любым запуском включите тестовый режим отправки СМС.** Остальные настройки зависят от запускаемых тестов.
 
-Выбор применяется к отдельным тестам и всему набору, в терминале и расширении Playwright для VS Code.
+| Тесты | Что подготовить |
+| --- | --- |
+| `giftcard` | Создайте тестовую программу подарочных сертификатов с `generate_gift_card: true`. |
+| `legal_info` | Опубликуйте правовую информацию. |
+| `replacecard` | Создайте диапазон карт от `99900000000` до `99900009999` включительно. Для замены нужна неиспользованная карта. Для `blockcard` и `getclientcards` предварительная настройка карт не нужна. |
+| `tags` | Создайте теги и группы тегов. Тесты берут первый тег из `tags_list`. Для `updateclienttag` у него должен быть `tag_type: counter`. |
+| `promocode` | Создайте группу промокодов с диапазоном от `99900000000` до `99999999999`. Запишите ID группы в `PROMOCODE_GROUP_ID`. |
+| `loyaltyinfo` | Создайте акцию на изменение цены товара с кодом `1234`. |
+| `goodslist` | Создайте группу товаров и запишите её ID в `GOODS_GROUP_ID`. |
+| `generatecard` | Настройте интеграцию CardsMobile. |
 
-Проверить типы и выбор окружения без запросов к API:
+Для полного прогона также включите QR-коды.
 
-```bash
-npm run typecheck
-npm run test:config
-```
+### Команды Playwright
 
-Перед запуском в личном кабинете нужно:
+| Что запустить | Команда |
+| --- | --- |
+| Один файл | `npx playwright test tests/clients/searchclient.spec.ts` |
+| Один домен | `npx playwright test tests/clients` |
+| Весь набор | `npm test` |
+| Открыть HTML-отчёт | `npx playwright show-report` |
 
-- **Обязательно включить тестовый режим отправки СМС в личном кабинете перед запуском тестов.**
-- Создать тестовую программу подарочных сертификатов в личном кабинете и включить в ней генерацию (`generate_gift_card: true`).
-- Опубликовать правовую информацию в личном кабинете.
-- Для теста `replacecard` создать диапазон карт от `99900000000` до `99900009999` включительно. Карта для замены должна быть неиспользованной. Для `blockcard` и `getclientcards` заранее создавать карты в личном кабинете не нужно.
-- Включить QR-коды.
-- Создать теги и группы тегов. Для теста `updateclienttag` первый тег в ответе `getlisttags` должен быть счётчиком.
-- Создать группу промокодов с диапазоном от `99900000000` до `99999999999`. ID группы нужно записать в `PROMOCODE_GROUP_ID` файла соответствующего окружения.
-- Создать акцию на изменение цены товара с кодом `1234`.
-- Создать группу товаров. Её ID нужно записать в `GOODS_GROUP_ID` файла соответствующего окружения.
+## Как устроен API-тест
 
-Все тесты запускаются так:
+Спеки лежат в `tests/<domain>/` и названы по эндпоинтам. API-вызовы и подготовка данных вынесены в `helpers/`. Формы запросов и ответов описаны в [types/RequestTypes.ts](types/RequestTypes.ts). В некоторых тестах схема из `schemas/` дополнительно проверяет тело реального ответа.
 
-```bash
-npx playwright test
-```
+В [getwalletlink.spec.ts](tests/wallet/getwalletlink.spec.ts) тест делает три вещи.
 
-Один файл можно запустить так:
+1. `createTestClient(request)` ищет свободный телефон, создаёт клиента в выбранном окружении и возвращает `{ phone, clientId }`. Для теста со своим клиентом можно передать готовый `clientId` прямо в Wallet-хелпер. [clientsHelper.ts](helpers/clientsHelper.ts)
+2. `getWalletLink(request, clientId)` собирает тело `{ client_id: clientId }` через `buildGetWalletLinkBody` и отправляет POST на `getwalletlink` через общий `sendApiRequest`. [walletHelper.ts](helpers/walletHelper.ts)
+3. `response.status()` используется для проверки HTTP-статуса, а `getWalletLinkSchema.parse(responseBody)` проверяет структуру ответа. [walletSchema.ts](schemas/walletSchema.ts)
 
-```bash
-npx playwright test tests/clients/searchclient.spec.ts
-```
+[sendApiRequest](api.config.ts) собирает URL, маскирует токен в логе и возвращает `{ body, response, responseBody }`. По умолчанию тело ответа разбирается как JSON. Ожидаемый HTTP-статус проверяется в спеке. Для GET и HEAD передавайте параметры через `params`, указывая `payload: undefined`.
 
-А так можно запустить тесты, у которых в пути к файлу или названии есть `searchclient`:
+## Как выбрать хелпер для тестовых данных
 
-```bash
-npx playwright test searchclient
-```
-
-## Клиенты
-
-В папке `tests/clients` семь файлов с тестами. Во всех запросах использую POST:
-
-Функции для этих запросов находятся в `helpers/clientsHelper.ts`, а типы запросов и ответов - в `types/RequestTypes.ts`.
-
-Для создания клиента сначала ищу свободный номер телефона через `findUnusedPhone`. Функция `createTestClient` добавляет клиента и находит его ID по телефону. В большинстве тестов использую её, поэтому заранее создавать клиентов не нужно.
-
-Функция `generateCardCode` создаёт случайный 11-значный номер с префиксом `998`. Код и баркод одинаковые. Генерация не проверяет наличие номера в API и не гарантирует уникальность между запусками.
-
-Функция `findUnusedReplacementCard` проверяет случайные номера из подготовленного диапазона `99900000000`-`99900009999`. Если за 20 попыток подходящая карта не найдена, тест завершается с ошибкой подготовки данных.
-
-Запустить все тесты клиентов:
-
-```bash
-npx playwright test tests/clients
-```
-
-Запустить только проверки баланса:
-
-```bash
-npx playwright test tests/clients/getclientfullbalance.spec.ts
-```
-
-## Теги
-
-В папке `tests/tags` пять тестов. Во всех запросах использую POST:
-
-Функции для этих запросов находятся в `helpers/tagsHelper.ts`, а типы - в `types/RequestTypes.ts`.
-
-Перед запуском нужно создать теги и группы тегов в личном кабинете. В тестах беру первый тег из `tags_list`, поэтому список не должен быть пустым. Для `updateclienttag` этот тег должен быть счётчиком (`tag_type: counter`).
-
-Запустить все тесты тегов:
-
-```bash
-npx playwright test tests/tags
-```
-
-Запустить один тест:
-
-```bash
-npx playwright test tests/tags/updateclienttag.spec.ts
-```
-
-## Операции
-
-В папке `tests/operation` пять файлов с тестами. Во всех запросах использую POST:
-
-Функции для запросов находятся в `helpers/operationHelper.ts`. Товары для продажи собираю в `buildGoodsData` из `helpers/clientsHelper.ts`. Типы запросов и ответов лежат в `types/RequestTypes.ts`.
-
-Для продажи создаю случайный `move_id` и беру дату и время компьютера.
-
-Запустить все тесты операций:
-
-```bash
-npx playwright test tests/operation
-```
-
-Запустить один файл:
-
-```bash
-npx playwright test tests/operation/processsale.spec.ts
-```
-
-## Код подтверждения
-
-В папке `tests/confirmcode` два теста. В обоих использую POST:
-
-Функции для запросов находятся в `helpers/confirmCodeHelper.ts`. Использую типы `AskConfirmPhone` и `CheckConfirmPhoneCode` из `types/RequestTypes.ts`.
-
-Клиент и телефон создаются внутри каждого теста.
-
-Запустить оба теста:
-
-```bash
-npx playwright test "tests/confirmcode"
-```
-
-Запустить только запрос без кода:
-
-```bash
-npx playwright test "tests/confirmcode/checkconfirmphonecode.spec.ts"
-```
-
-## Промокоды
-
-В папке `tests/promocode` четыре теста. Во всех запросах использую POST:
-
-Функции для этих запросов находятся в `helpers/promocodeHelper.ts`, а типы - в `types/RequestTypes.ts`.
-
-Перед запуском нужно создать группу промокодов и записать её ID в `PROMOCODE_GROUP_ID` файла соответствующего окружения. Диапазон промокодов указан выше в подготовке к запуску.
-
-Запустить все тесты промокодов:
-
-```bash
-npx playwright test tests/promocode
-```
-
-Запустить только поиск:
-
-```bash
-npx playwright test tests/promocode/searchpromocode.spec.ts
-```
-
-## Лояльность
-
-В папке `tests/loyaltyinfo` два теста. В обоих использую POST:
-
-Функции для запросов находятся в `helpers/loyaltyinfoHelper.ts`. Использую типы `GetPrograms` и `GetActionsList` из `types/RequestTypes.ts`.
-
-Перед запуском в личном кабинете нужно создать акцию на изменение цены товара.
-
-Запустить оба теста:
-
-```bash
-npx playwright test tests/loyaltyinfo
-```
-
-Запустить только получение акций:
-
-```bash
-npx playwright test tests/loyaltyinfo/getactionslist.spec.ts
-```
-
-## Номенклатура
-
-В папке `tests/nomenclature` два файла с тестами. В запросах использую POST:
-
-Функции для этих запросов находятся в `helpers/nomenclatureHelper.ts`. Типы `Goods`, `GoodsList` и `Inside` лежат в `types/RequestTypes.ts`.
-
-Перед запуском `goodslist` нужно создать группу товаров в личном кабинете и записать её ID в `GOODS_GROUP_ID` файла соответствующего окружения.
-
-Запустить все тесты номенклатуры:
-
-```bash
-npx playwright test tests/nomenclature
-```
-
-Запустить только добавление товара в группу:
-
-```bash
-npx playwright test tests/nomenclature/goodslist.spec.ts
-```
-
-## Подарочные сертификаты
-
-В папке `tests/giftcard` три теста. Для поиска и создания сертификата использую POST, для получения программ - GET.
-
-Функции для этих запросов находятся в `helpers/giftcardHelper.ts`, а типы запросов и ответов - в `types/RequestTypes.ts`.
-
-Перед запуском нужно создать тестовую программу подарочных сертификатов в личном кабинете и включить генерацию (`generate_gift_card: true`). В функции `getGiftCardProgramId` беру ID первой программы с включённой генерацией.
-
-Запустить все тесты сертификатов:
-
-```bash
-npx playwright test tests/giftcard
-```
-
-Запустить только поиск:
-
-```bash
-npx playwright test tests/giftcard/searchgiftcard.spec.ts
-```
-
-## Реферальная программа
-
-В папке `tests/referral` один тест. В запросе использую POST.
-
-Функции для запроса находятся в `helpers/referralHelper.ts`. Использую тип `Referral` из `types/RequestTypes.ts`.
-
-Запустить тесты из папки:
-
-```bash
-npx playwright test tests/referral
-```
-
-Запустить один файл:
-
-```bash
-npx playwright test tests/referral/referral.spec.ts
-```
-
-## Wallet
-
-В папке `tests/wallet` один тест. В запросе использую POST.
-
-Функции для запроса находятся в `helpers/walletHelper.ts`. Использую тип `GetWalletLink` из `types/RequestTypes.ts`.
-
-Запустить тесты из папки:
-
-```bash
-npx playwright test tests/wallet
-```
-
-Запустить один файл:
-
-```bash
-npx playwright test tests/wallet/getwalletlink.spec.ts
-```
-
-## План-факт
-
-В папке `tests/planfact` один файл с двумя тестами. В обоих запросах использую POST.
-
-Функции для запроса находятся в `helpers/planfactHelper.ts`. Использую тип `GetSalesIndicesSlides` из `types/RequestTypes.ts`.
-
-Запустить оба теста:
-
-```bash
-npx playwright test tests/planfact
-```
-
-Запустить один файл:
-
-```bash
-npx playwright test tests/planfact/getsalesindicesslides.spec.ts
-```
-
-## Другое
-
-В папке `tests/other` четыре теста. Для `legal_info` использую GET, для остальных запросов - POST.
-
-Функции для этих запросов находятся в `helpers/otherHelper.ts`. Типы `CloseSession`, `ExchangePosSettings` и `GenerateCard` лежат в `types/RequestTypes.ts`.
-
-Для создания карты в тесте `generatecard` нужно настроить интеграцию CardsMobile.
-
-Запустить все тесты из папки:
-
-```bash
-npx playwright test tests/other
-```
-
-Запустить один тест:
-
-```bash
-npx playwright test tests/other/legal_info.spec.ts
-```
+| Задача | Что использовать |
+| --- | --- |
+| Создать клиента со своими значениями полей | Передайте `overrides` в `createTestClient(request, overrides)`. Для проверки самого добавления клиента используйте `addClient` и проверяйте его ответ в спеке. |
+| Получить номер новой карты | `generateCardCode` создаёт случайный 11-значный номер с префиксом `998`. Номер используется как код и баркод. Функция не проверяет, свободен ли он в API. |
+| Найти карту для замены | `findUnusedReplacementCard` проверяет номера из настроенного диапазона `99900000000`–`99900009999`. Если за 20 попыток карта не найдена, ошибка возникает на подготовке данных. |
+| Собрать товары для продажи | `buildGoodsData` из [clientsHelper.ts](helpers/clientsHelper.ts) готовит список товаров, который используется в [operationHelper.ts](helpers/operationHelper.ts). |
+| Получить ID программы сертификатов | `getGiftCardProgramId` из [giftcardHelper.ts](helpers/giftcardHelper.ts) выбирает первую программу с включённой генерацией. |
