@@ -5,7 +5,7 @@ import { getSalesIndicesSlidesSchema } from '../../schemas/planfactSchema'
 
 test('getsalesindicesslides - получаем слайды с сегодняшней датой', async ({ request }) => {
 
-    const date = api.getLocalDateTime().split(' ')[1]
+    const date = api.getLocalDateTime().split(' ')[0]
 
     const getSalesIndicesSlides = await planfactHelper.getSalesIndicesSlides(request, date)
     expect(getSalesIndicesSlides.response.status()).toBe(200)

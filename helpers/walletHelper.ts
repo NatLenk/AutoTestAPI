@@ -16,11 +16,10 @@ export async function getWalletLink(request: APIRequestContext, clientId: number
 
     const body = buildGetWalletLinkBody(clientId)
 
-    return api.sendApiRequest<Types.GetWalletLink, string>(request, {
+    return api.sendApiRequest<Types.GetWalletLink>(request, {
         endpoint: 'getwalletlink',
         method: 'POST',
-        payload: body,
-        responseType: 'text'
+        payload: body
     })
 
 }

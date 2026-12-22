@@ -9,7 +9,7 @@ export const closeSessionSchema = z.object({
 
 export const exchangePosSettingsSchema = z.object({
 
-    result_code: z.string(),
+    result_code: z.number(),
     registration_fields: z.object({
         last_name: z.number().optional(),
         first_name: z.number().optional(),
@@ -20,7 +20,7 @@ export const exchangePosSettingsSchema = z.object({
         referal: z.number().optional(),
         description: z.number().optional(),
         sending_promo_msg: z.number().optional()
-    }).optional(),
+    }).nullable().optional(),
     save_nonbonus_moves: z.string().optional(),
     osmi_cards_are_used: z.string().optional()
 

@@ -37,7 +37,7 @@ export const getActionsListSchema = z.object({
 
 export const getProgramsSchema = z.object({
 
-    result_code: z.string(),
+    result_code: z.number(),
     data: z.array(z.object({
         id: z.string().optional(),
         name: z.string().optional(),

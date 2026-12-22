@@ -25,11 +25,10 @@ export async function closeSession(request: APIRequestContext, cashPaymentAmount
 
     const body = buildCloseSessionBody(cashPaymentAmount, cardPaymentAmount, overrides)
 
-    return api.sendApiRequest<Types.CloseSession, string>(request, {
+    return api.sendApiRequest<Types.CloseSession>(request, {
         endpoint: 'closesession',
         method: 'POST',
-        payload: body,
-        responseType: 'text'
+        payload: body
     })
 
 }
@@ -50,11 +49,10 @@ export async function exchangePosSettings(request: APIRequestContext, posProgram
 
     const body = buildExchangePosSettingsBody(posProgram, version, autoupdate)
 
-    return api.sendApiRequest<Types.ExchangePosSettings, string>(request, {
+    return api.sendApiRequest<Types.ExchangePosSettings>(request, {
         endpoint: 'exchangepossettings',
         method: 'POST',
-        payload: body,
-        responseType: 'text'
+        payload: body
     })
 
 }
@@ -74,11 +72,10 @@ export async function generateCard(request: APIRequestContext, clientId: number)
 
     const body = buildGenerateCardBody(clientId)
 
-    return api.sendApiRequest<Types.GenerateCard, string>(request, {
+    return api.sendApiRequest<Types.GenerateCard>(request, {
         endpoint: 'generatecard',
         method: 'POST',
-        payload: body,
-        responseType: 'text'
+        payload: body
     })
 
 }
@@ -86,11 +83,10 @@ export async function generateCard(request: APIRequestContext, clientId: number)
 // Отправляем запрос legal_info
 export async function legalInfo(request: APIRequestContext) {
 
-    return api.sendApiRequest<undefined, string>(request, {
+    return api.sendApiRequest<undefined>(request, {
         endpoint: 'legal_info',
         method: 'GET',
-        payload: undefined,
-        responseType: 'text'
+        payload: undefined
     })
 
 }

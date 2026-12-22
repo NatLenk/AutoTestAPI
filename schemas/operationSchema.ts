@@ -1,4 +1,4 @@
-import { string, z } from 'zod'
+import { z } from 'zod'
 
 export const processSaleResponsSchema = z.object({
     result_code: z.string(),
@@ -36,7 +36,7 @@ export const processSaleResponsSchema = z.object({
         msg_text: z.array(z.string()),
         msg_type: z.string(),
         msg_header: z.string()
-    })).optional()
+    })).nullable().optional()
 })
 
 export const confirmSaleResponseScheme = z.object({
@@ -70,7 +70,7 @@ export const getMovesByClientResponseScheme = z.object({
 })
 
 export const getDetailingByMoveResponseSchema = z.object({
-    result_code: string(),
+    result_code: z.number(),
     result_text: z.string(),
     move_info: z.object({
         id: z.number().optional(),
@@ -90,7 +90,7 @@ export const getDetailingByMoveResponseSchema = z.object({
             action_id: z.number().optional(),
             action_name: z.string().optional()
         })).nullable().optional(),
-        shift_number: z.number().optional(),
+        shift_number: z.number().nullable().optional(),
         cash_discount: z.number().optional(),
         bonus_presents: z.array(z.object({
             bonus_in: z.number().optional(),
@@ -106,7 +106,7 @@ export const getDetailingByMoveResponseSchema = z.object({
         })).nullable().optional()
     }).optional(),
     move_detail: z.array(z.object({
-        code: z.string().optional(),
+        code: z.string().nullable().optional(),
         name: z.string().optional(),
         price: z.number().optional(),
         total: z.number().optional(),
